@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f9ddc7" />
+    <title>Solara • Weather & Night Sky</title>
+    <meta
+      name="description"
+      content="Explore your local forecast, air quality, daylight, stars, planets and upcoming satellite passes with Solara."
+    />
+    <link rel="icon" href="assets/solara.svg" />
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Load local assets and libraries in order before starting Solara. -->
+    <script defer src="assets/sky-data.js"></script>
+    <script defer src="assets/icons.js"></script>
+    <script defer src="assets/vendor/astronomy.min.js"></script>
+    <script defer src="assets/vendor/satellite.min.js"></script>
+    <script defer src="script.js"></script>
+  </head>
+  <body>
+    <div class="landscape" aria-hidden="true">
+      <div class="scenery"></div>
+      <canvas id="weatherFX"></canvas>
+    </div>
+
+    <!-- Navigation, city search and unit switch -->
+    <header>
+      <div class="wrap head">
+        <a href="#weather" class="logo" aria-label="Solara home">
+          <img src="assets/solara.svg" alt="" />
+          Solara
+        </a>
+        <nav>
+          <a href="#weather" data-page="weather">
+            <i data-icon="cloud-sun"></i>
+            Weather
+          </a>
+          <a href="#sky" data-page="sky">
+            <i data-icon="orbit"></i>
+            Night Sky
+          </a>
+          <button data-action="saved">
+            <i data-icon="bookmark"></i>
+            Saved
+          </button>
+        </nav>
+        <div class="actions">
+          <div class="searchbox">
+            <label class="input">
+              <i data-icon="search"></i>
+              <input
+                id="query"
+                autocomplete="off"
+                placeholder="Search cities..."
+                aria-label="Search cities worldwide"
+                aria-controls="results"
+                aria-expanded="false"
+              />
+              <kbd>/</kbd>
+            </label>
+            <div id="results" hidden></div>
+          </div>
+          <button
+            data-action="gps"
+            id="gps"
+            class="round"
+            aria-label="Use my location"
+            data-tip="Use this device’s location to follow the weather as you move."
+          >
+            <i data-icon="locate-fixed"></i>
+          </button>
+          <div class="units switch" aria-label="Temperature unit">
+            <button data-unit="C">°C</button>
+            <button data-unit="F">°F</button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <div id="place">
+        <div class="where">
+          <button class="location" data-action="search">
+            <i data-icon="map-pin"></i>
+            <span id="city">Ludhiana, Punjab</span>
+            <i data-icon="chevron-down"></i>
+          </button>
+          <button data-action="save" id="save" aria-label="Save this city"></button>
+        </div>
+        <div class="date-row">
+          <span id="date"></span>
+          <span class="sep"></span>
+          <time id="clock"></time>
+          <button data-action="refresh" id="status" aria-label="Refresh conditions"></button>
+        </div>
+      </div>
+
+      <!-- Weather dashboard -->
+      <div id="weather">
+        <div class="hero">
+          <div id="now"></div>
+          <button class="sunbadge" id="sunbadge" data-action="daylight"></button>
+        </div>
+        <section id="hourly" class="panel">
+          <div class="panelhead">
+            <h2>
+              <i data-icon="clock-3"></i>
+              Hourly forecast
+            </h2>
+            <div class="switch" id="series">
+              <button data-series="temp">
+                <i data-icon="thermometer"></i>
+                Temperature
+              </button>
+              <button data-series="rain">
+                <i data-icon="cloud-rain"></i>
+                Precipitation
+              </button>
+              <button data-series="wind">
+                <i data-icon="wind"></i>
+                Wind
+              </button>
+            </div>
+            <div class="arrows">
+              <button data-move="-1" aria-label="Previous hours">
+                <i data-icon="chevron-left"></i>
+              </button>
+              <button data-move="1" aria-label="Next hours">
+                <i data-icon="chevron-right"></i>
+              </button>
+            </div>
+          </div>
+          <div id="hours" aria-live="polite"></div>
+        </section>
+        <div class="below">
+          <section class="panel weekly">
+            <h2>
+              <i data-icon="calendar-days"></i>
+              7-day forecast
+            </h2>
+            <div id="days"></div>
+          </section>
+          <section class="panel details">
+            <h2>
+              <i data-icon="gauge"></i>
+              Current conditions
+            </h2>
+            <div id="metrics"></div>
+          </section>
+          <section class="panel" id="plan"></section>
+          <section class="panel" id="sunmoon"></section>
+        </div>
+        <button class="sky-link" data-action="sky">
+          <span>
+            <small>
+              <i data-icon="sparkles"></i>
+              Night Sky
+            </small>
+            <strong id="sky-preview">Look up tonight</strong>
+            <span id="astro-preview"></span>
+          </span>
+          <span class="explore">
+            Explore sky
+            <i data-icon="orbit"></i>
+          </span>
+        </button>
+      </div>
+
+      <!-- Night Sky content is built when the tab opens. -->
+      <div id="sky" hidden></div>
+      <footer>
+        <span>Solara</span>
+        <div>
+          Weather by
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
+          · Air quality by CAMS
+        </div>
+        <button data-action="sources">Data & credits</button>
+      </footer>
+    </main>
+
+    <!-- Shared dialog and notifications -->
+    <dialog id="modal">
+      <div class="dialogHead">
+        <h2 id="dialogTitle"></h2>
+        <button data-action="close" aria-label="Close" class="round"><i data-icon="x"></i></button>
+      </div>
+      <div id="dialogBody"></div>
+    </dialog>
+    <div id="tip" role="tooltip" hidden></div>
+    <div id="toast" role="status" hidden></div>
+    <noscript>Solara needs JavaScript to load the local weather and calculate your sky.</noscript>
+  </body>
+</html>
